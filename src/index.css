@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply font-sans text-gray-900 bg-white antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-party-pink text-white font-bold rounded-full
+           hover:bg-party-pink-dark active:scale-95 transition-all duration-200 shadow-party
+           focus:outline-none focus:ring-2 focus:ring-party-pink focus:ring-offset-2;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-party-blue text-white font-bold rounded-full
+           hover:bg-party-blue-dark active:scale-95 transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-party-blue focus:ring-offset-2;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-party-pink text-party-pink font-bold rounded-full
+           hover:bg-party-pink hover:text-white active:scale-95 transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-party-pink focus:ring-offset-2;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-gray-700 font-semibold rounded-full
+           hover:bg-gray-100 active:scale-95 transition-all duration-200;
+  }
+
+  .card {
+    @apply bg-white rounded-2xl shadow-card overflow-hidden transition-shadow duration-200 hover:shadow-card-hover;
+  }
+
+  .section-title {
+    @apply text-2xl md:text-3xl lg:text-4xl font-display font-bold text-gray-900;
+  }
+
+  .section-subtitle {
+    @apply text-base md:text-lg text-gray-600 mt-2;
+  }
+
+  .container-xl {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold;
+  }
+
+  .badge-sale {
+    @apply badge bg-red-100 text-red-700;
+  }
+
+  .badge-new {
+    @apply badge bg-party-pink-50 text-party-pink-dark;
+  }
+
+  .badge-featured {
+    @apply badge bg-party-yellow-light text-yellow-800;
+  }
+
+  .input-base {
+    @apply w-full px-4 py-2.5 border border-gray-300 rounded-xl text-gray-900 placeholder-gray-400
+           focus:outline-none focus:ring-2 focus:ring-party-pink focus:border-transparent transition-all;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .gradient-party {
+    @apply bg-gradient-to-r from-party-pink via-party-purple to-party-blue;
+  }
+
+  .gradient-party-soft {
+    @apply bg-gradient-to-br from-party-pink-50 via-white to-party-blue-50;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
