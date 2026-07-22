@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, X, SlidersHorizontal } from 'lucide-react';
-import { cn } from '../../lib/utils';
 import type { WCProductCategory } from '../../lib/types';
 
 export interface FilterState {
