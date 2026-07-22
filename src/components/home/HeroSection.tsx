@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ShoppingBag, Truck, Star } from 'lucide-react';
+import { Truck, Star } from 'lucide-react';
 
 export default function HeroSection() {
   return (

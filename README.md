@@ -1,22 +1,59 @@
-# Party Planet Brandon — Custom Frontend
+# Party Planet Brandon — Full-Stack Party Supply Platform
 
-A modern, mobile-first React frontend for Party Planet Brandon's WooCommerce store.
-Built with Vite + React + TypeScript + Tailwind CSS, consuming data from the WooCommerce Store API.
+A modern, mobile-first e-commerce platform for Party Planet Brandon (Tampa Bay area).
+A **React + TypeScript frontend** consumes product/cart data directly from the
+WooCommerce Store API, while a dedicated **Node.js + Express backend** (in
+[`/server`](./server)) handles authentication, order creation, Stripe payments,
+transactional email, WooCommerce webhooks, and real-time inventory updates over
+Socket.io.
+
+```
+┌──────────────┐   Store API (products/cart)   ┌────────────────────┐
+│  React (Vite)│ ─────────────────────────────▶│  WooCommerce / WP  │
+│   frontend   │                                └────────────────────┘
+│              │   REST + WebSocket             ┌────────────────────┐
+│              │ ─────────────────────────────▶ │  Express backend   │──▶ Stripe
+│              │◀── real-time inventory/orders ─│  (/server)         │──▶ SendGrid
+└──────────────┘                                └────────────────────┘──▶ Redis
+                                                          ▲ webhooks
+                                                          └── WooCommerce
+```
+
+See [`server/README.md`](./server/README.md) for the full backend API reference.
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Framework | React 18 + TypeScript |
-| Build tool | Vite 5 |
-| Styling | Tailwind CSS 3 |
-| Routing | React Router v6 |
-| Data fetching | TanStack Query v5 |
-| State (cart/wishlist) | Zustand v4 |
-| Icons | Lucide React |
-| Backend | WordPress + WooCommerce (untouched) |
+| Layer | Frontend | Backend |
+|---|---|---|
+| Language | TypeScript | TypeScript |
+| Runtime / build | React 18 + Vite 5 | Node.js + Express 4 |
+| Styling | Tailwind CSS 3 | — |
+| Routing | React Router v6 | Express routers |
+| Data fetching | TanStack Query v5 | Axios (WooCommerce v3) |
+| State | Zustand v4 (cart/wishlist/auth) | — |
+| Real-time | socket.io-client | Socket.io |
+| Payments | (Stripe.js ready) | Stripe SDK |
+| Email | — | SendGrid |
+| Cache | — | Redis (in-memory fallback) |
+| Auth | JWT (persisted) | JWT + scrypt |
+
+---
+
+## Running both halves
+
+```bash
+# Terminal 1 — backend
+cd server && npm install && cp .env.example .env && npm run dev   # :5000
+
+# Terminal 2 — frontend
+npm install && cp .env.example .env && npm run dev                # :5173
+```
+
+Point the frontend at the backend with `VITE_API_URL=http://localhost:5000`.
+The backend boots with **no secrets required** and degrades gracefully, so you
+can develop the full stack locally without external accounts.
 
 ---
 
@@ -107,6 +144,11 @@ requests from the React app's origin.
 
 ```
 src/
+├── api/                  # Backend (Express) client — auth, orders, payments, realtime
+│   ├── client.ts         # Axios instance + JWT interceptors + token refresh
+│   ├── auth.ts           # register / login / me
+│   ├── orders.ts         # createOrder, getMyOrders, payment intents, bookings
+│   └── webhooks.ts       # Socket.io client + subscription helpers
 ├── lib/
 │   ├── types.ts          # All TypeScript interfaces
 │   ├── utils.ts          # formatPrice, cn, helpers
@@ -115,13 +157,14 @@ src/
 │   └── mockData.ts       # Placeholder data (dev only)
 ├── store/
 │   ├── cartStore.ts      # Zustand: cart state + actions
-│   └── wishlistStore.ts  # Zustand: wishlist (persisted)
+│   ├── wishlistStore.ts  # Zustand: wishlist (persisted)
+│   └── authStore.ts      # Zustand: user/token (persisted, backed by /api/auth)
 ├── hooks/
 │   ├── useProducts.ts    # Product list queries
 │   ├── useProduct.ts     # Single product + related
 │   ├── useCategories.ts  # Category queries
-│   ├── useCart.ts        # Cart hook (for components)
-│   └── useSearch.ts      # Debounced search
+│   ├── useSearch.ts      # Debounced search
+│   └── useWebSocket.ts   # Real-time product/inventory/order subscriptions
 ├── components/
 │   ├── layout/           # Header, Footer, MobileMenu, Layout
 │   ├── home/             # HeroSection, CategoryTiles, FeaturedProducts, ...
